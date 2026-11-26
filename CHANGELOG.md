@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `UKULELE_STANDARD` and the `tuning` option of `generateChord`: the chords of a ukulele, or of any other tuning, are found and fingered on their own neck. The ukulele has its own chord book, so the shape a chord book prints leads its results as on the guitar.
+- The demo picks between a guitar and a ukulele.
+
+### Changed
+
+- The demo shows four shapes per row on a desktop, three on a tablet and two on a phone.
+
+### Fixed
+
+- The demo: a shape above the ninth fret (`10-12-0-0-8-10`) no longer overflows its card and stretches its diagram. The cards had lost 40px on each side to the default margin of a figure, and the tab now shrinks to fit the card.
+- The demo: a shape that reaches past the fifth fret (the ukulele's `0037`) is drawn from its lowest fret, with the fret number, instead of squeezed into six or more rows from the nut.
+
 ## [0.1.0] - 2026-11-26
 
 Initial release.

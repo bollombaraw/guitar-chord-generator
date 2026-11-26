@@ -1,8 +1,9 @@
 /**
  * Draws a voicing as an SVG chord diagram: vertical strings, horizontal frets,
  * a dot with its finger number on every fretted string, "○" above an open
- * string and "✕" above a muted one. The low E string is the leftmost line, the
- * high e string the rightmost, as in every chord book.
+ * string and "✕" above a muted one. The first string of the tuning is the
+ * leftmost line and the last the rightmost, as in every chord book: the low E
+ * string and the high e on a guitar, the G string and the A on a ukulele.
  */
 
 const WIDTH = 160
@@ -18,9 +19,12 @@ export function diagram(voicing) {
   const { frets, fingers, notes, barre } = voicing
   const strings = frets.length
 
-  // Show at least four frets, starting at the nut. A shape from higher up the
-  // neck starts at its own lowest fret, which is then labelled.
-  const firstFret = voicing.baseFret > 4 ? voicing.baseFret : 1
+  // Show at least four frets, starting at the nut. A shape that reaches past
+  // the fifth fret starts at its own lowest fret, which is then labelled:
+  // squeezed between the nut and the bottom of the diagram, six frets or more
+  // leave a dot no room of its own.
+  const fromNut = voicing.baseFret <= 4 && voicing.topFret <= 5
+  const firstFret = fromNut ? 1 : voicing.baseFret
   const fretCount = Math.max(4, voicing.topFret - firstFret + 1)
 
   const column = (string) => PAD_LEFT + (GRID_WIDTH / (strings - 1)) * string

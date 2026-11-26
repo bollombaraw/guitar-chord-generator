@@ -39,6 +39,7 @@ src/
   qualities.ts      the chord qualities and their intervals
   standardShapes.ts  the shapes chord books print; they lead the results
   notes.ts          note names and their position in the octave
+  tunings.ts        the open strings of the guitar and the ukulele
   index.ts          public API
 tests/              tests, run with node:test
 demo/               chord browser that uses the built library

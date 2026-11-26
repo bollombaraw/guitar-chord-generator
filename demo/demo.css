@@ -111,36 +111,63 @@ a {
 
 .shapes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  /* Two cards per row on a phone. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
   margin-top: 1rem;
 }
 
+/* A tablet fits three cards across, a desktop four. */
+@media (min-width: 640px) {
+  .shapes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 896px) {
+  .shapes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/*
+ * Browsers give a figure a margin of 40px on each side; here the grid sets the
+ * width of a card. The one column of the card is exactly as wide as the card,
+ * whatever the length of the tab under the diagram: left to its own devices, a
+ * long tab stretches the column and with it the diagram.
+ */
 .shape {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 0.35rem;
+  margin: 0;
   padding: 0.75rem 0.5rem 0.6rem;
   border: 1px solid var(--line);
   border-radius: 0.75rem;
   background: var(--background);
+  /* Makes the card something the tab can measure itself against. */
+  container-type: inline-size;
 }
 
 .shape svg {
   width: 100%;
-  max-width: 9rem;
+  max-width: 10rem;
   height: auto;
 }
 
 .shape-tab {
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 0.95rem;
+  /*
+   * A shape above the ninth fret reads "10-12-0-0-8-10", almost three times as
+   * wide as "x32010". A monospace character is about 0.6em wide, so the font
+   * shrinks just enough for the line to fit the card. Browsers without size
+   * containers keep the size above.
+   */
+  font-size: min(0.95rem, 100cqw / (0.62 * var(--tab-length)));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.shape-tab.is-long {
-  font-size: 0.78rem;
 }
 
 .shape-difficulty {

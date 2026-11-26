@@ -1,6 +1,7 @@
 /**
- * The shapes chord books print, one character per string from the low E string
- * to the high e string: "x" is a muted string, a digit is a fret.
+ * The shapes chord books print, one character per string from the string a
+ * chord diagram draws leftmost to the last: "x" is a muted string, a digit is
+ * a fret. There is one chord book for each tuning the generator knows.
  *
  * The generator finds every playable shape of a chord, but it cannot tell a
  * famous chord from an obscure one that happens to contain the same notes:
@@ -12,15 +13,18 @@
  * whenever its search finds it. Nothing is returned that the search did not
  * find itself; chords without an entry are ranked purely by the algorithm.
  *
- * The five common families hold the open chords and, for every other root,
- * the barre chord nearest the nut: the E-shape (root on the low E string) or
- * the A-shape (root on the A string), whichever is lower. Roots are spelled
- * with sharps, so Bb7 is looked up as A#7.
+ * Roots are spelled with sharps, so Bb7 is looked up as A#7.
  */
 
 import { NOTE_NAMES } from './notes.js'
+import { GUITAR_STANDARD, UKULELE_STANDARD } from './tunings.js'
 
-export const STANDARD_SHAPES: Readonly<Record<string, string>> = {
+/**
+ * The guitar book. Its five common families hold the open chords and, for
+ * every other root, the barre chord nearest the nut: the E-shape (root on the
+ * low E string) or the A-shape (root on the A string), whichever is lower.
+ */
+const GUITAR: Readonly<Record<string, string>> = {
   // Major
   C: 'x32010',
   'C#': 'x46664',
@@ -115,10 +119,121 @@ export const STANDARD_SHAPES: Readonly<Record<string, string>> = {
 }
 
 /**
- * The chord-book shape of a chord as fret numbers (−1 = muted), or null when
- * the chord has no entry. `rootPc` is the position of the root in the octave.
+ * The ukulele book, for the standard tuning G-C-E-A. Its strings lie closer
+ * together in pitch than the guitar's and its neck is short, so none of the
+ * guitar's shapes carry over: a chord is a shape within the first five frets.
+ * The five common families hold, for every root, the shape chord books print
+ * first – an open chord where the tuning has one, otherwise a movable shape
+ * near the nut – as ukulele-chords.com lists them.
  */
-export function standardShape(rootPc: number, qualitySuffix: string): number[] | null {
-  const shape = STANDARD_SHAPES[NOTE_NAMES[rootPc] + qualitySuffix]
+const UKULELE: Readonly<Record<string, string>> = {
+  // Major
+  C: '0003',
+  'C#': '1114',
+  D: '2220',
+  'D#': '3331',
+  E: '1402',
+  F: '2010',
+  'F#': '3121',
+  G: '0232',
+  'G#': '5343',
+  A: '2100',
+  'A#': '3211',
+  B: '4322',
+
+  // Minor
+  Cm: '0333',
+  'C#m': '110x',
+  Dm: '2210',
+  'D#m': '3321',
+  Em: '0432',
+  Fm: '1013',
+  'F#m': '2120',
+  Gm: '0231',
+  'G#m': '4342',
+  Am: '2000',
+  'A#m': '3111',
+  Bm: '4222',
+
+  // Dominant seventh
+  C7: '0001',
+  'C#7': '1112',
+  D7: '2223',
+  'D#7': '3334',
+  E7: '1202',
+  F7: '2313',
+  'F#7': '3424',
+  G7: '0212',
+  'G#7': '1323',
+  A7: '0100',
+  'A#7': '1211',
+  B7: '2322',
+
+  // Major seventh
+  Cmaj7: '0002',
+  'C#maj7': '1113',
+  Dmaj7: '2224',
+  'D#maj7': '3335',
+  Emaj7: '1302',
+  Fmaj7: '2413',
+  'F#maj7': '3524',
+  Gmaj7: '0222',
+  'G#maj7': '1333',
+  Amaj7: '1100',
+  'A#maj7': '3210',
+  Bmaj7: '4321',
+
+  // Minor seventh
+  Cm7: '3333',
+  'C#m7': '1102',
+  Dm7: '2213',
+  'D#m7': '3324',
+  Em7: '0202',
+  Fm7: '1313',
+  'F#m7': '2424',
+  Gm7: '0211',
+  'G#m7': '1322',
+  Am7: '0000',
+  'A#m7': '1111',
+  Bm7: '2222',
+
+  // Suspended and added-tone chords that have open shapes
+  Asus2: '2452',
+  Csus2: '0233',
+  Dsus2: '2200',
+  Asus4: '2200',
+  Csus4: '0013',
+  Dsus4: '0230',
+  Esus4: '4400',
+  Gsus2: '0230',
+  Gsus4: '0233',
+  Cadd9: '0203',
+}
+
+/** The chord books, each for one of the tunings in tunings.ts. */
+export const CHORD_BOOKS: readonly {
+  tuning: readonly string[]
+  shapes: Readonly<Record<string, string>>
+}[] = [
+  { tuning: GUITAR_STANDARD, shapes: GUITAR },
+  { tuning: UKULELE_STANDARD, shapes: UKULELE },
+]
+
+/**
+ * The chord-book shape of a chord on an instrument with the given `tuning`, as
+ * fret numbers (−1 = muted), or null when the chord or the tuning has no entry.
+ * `rootPc` is the position of the root in the octave.
+ */
+export function standardShape(
+  rootPc: number,
+  qualitySuffix: string,
+  tuning: readonly string[],
+): number[] | null {
+  const book = CHORD_BOOKS.find((book) => sameTuning(book.tuning, tuning))
+  const shape = book?.shapes[NOTE_NAMES[rootPc] + qualitySuffix]
   return shape ? [...shape].map((ch) => (ch === 'x' ? -1 : Number(ch))) : null
+}
+
+function sameTuning(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((note, i) => note === b[i])
 }

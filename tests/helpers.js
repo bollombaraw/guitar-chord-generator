@@ -2,10 +2,16 @@
  * Shared helpers for the tests.
  */
 
-import { NOTE_NAMES } from '../dist/index.js'
+import { GUITAR_STANDARD, NOTE_NAMES } from '../dist/index.js'
+import { noteToMidi } from '../dist/notes.js'
 
-/** MIDI number of each open string, from the low E string to the high e string. */
-export const OPEN_STRINGS = [40, 45, 50, 55, 59, 64]
+/** MIDI number of each open string of a tuning: ["E2", "A2", …] → [40, 45, …]. */
+export function midiOfTuning(tuning) {
+  return tuning.map(noteToMidi)
+}
+
+/** MIDI number of each open string of a guitar in standard tuning, from the low E string to the high e string. */
+export const OPEN_STRINGS = midiOfTuning(GUITAR_STANDARD)
 
 /** The note without its octave: "C#4" → "C#". */
 export function pitchOf(note) {

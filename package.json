@@ -1,7 +1,7 @@
 {
   "name": "guitar-chord-generator",
   "version": "0.1.0",
-  "description": "Generates playable guitar chord shapes with fingerings: search the fretboard in standard tuning for every voicing of a chord, ranked by difficulty. Zero dependencies.",
+  "description": "Generates playable guitar and ukulele chord shapes with fingerings: search the fretboard of any tuning for every voicing of a chord, ranked by difficulty. Zero dependencies.",
   "keywords": [
     "guitar",
     "chords",
@@ -10,6 +10,8 @@
     "chord-shapes",
     "fretboard",
     "guitar-chords",
+    "ukulele",
+    "ukulele-chords",
     "music-theory",
     "typescript",
     "javascript"

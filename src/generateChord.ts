@@ -1,12 +1,12 @@
 /**
- * Chord generator: finds the ways to play a chord on a guitar in standard
- * tuning.
+ * Chord generator: finds the ways to play a chord on a fretted instrument, by
+ * default a guitar in standard tuning.
  *
- * A voicing gives each of the six strings a fret, or mutes it. To find the
- * voicings of a chord, the generator walks from the low E string to the high e
- * string and tries on each one every fret that sounds a chord tone, or muting
- * it. A complete shape counts when it contains the notes the chord needs and a
- * hand can play it: at most four fingers, within a stretch of four frets.
+ * A voicing gives each string a fret, or mutes it. To find the voicings of a
+ * chord, the generator walks from the first string to the last and tries on
+ * each one every fret that sounds a chord tone, or muting it. A complete shape
+ * counts when it contains the notes the chord needs and a hand can play it: at
+ * most four fingers, within a stretch of four frets.
  *
  * The shapes are then ranked by how hard they are to play. When a chord book
  * has a shape for the chord (standardShapes.ts), that shape leads: the
@@ -16,15 +16,7 @@
 import { midiToNoteName, NOTE_NAMES, noteToMidi, pitchClassOf } from './notes.js'
 import { CHORD_QUALITIES, findQuality } from './qualities.js'
 import { standardShape } from './standardShapes.js'
-
-/** A guitar in standard tuning, from the low E string to the high e string. */
-export const GUITAR_STANDARD = ['E2', 'A2', 'D3', 'G3', 'B3', 'E4'] as const
-
-const OPEN_STRINGS = GUITAR_STANDARD.map((note) => {
-  const midi = noteToMidi(note)
-  if (midi === null) throw new Error(`GUITAR_STANDARD contains an invalid note: ${note}`)
-  return midi
-})
+import { GUITAR_STANDARD } from './tunings.js'
 
 /** A hand has four fretting fingers. One of them may lie flat across several strings (a barre). */
 const MAX_FINGERS = 4
@@ -35,8 +27,13 @@ const MAX_FINGERS = 4
  */
 const MIN_FRETTED_STRINGS = 2
 
+/**
+ * A way to play a chord. The arrays have one entry per string, from the string
+ * a chord diagram draws leftmost to the last: on a guitar from the low E string
+ * to the high e, on a ukulele from the G string to the A.
+ */
 export interface Voicing {
-  /** Fret of each string from the low E string to the high e string. −1 means muted, 0 means open. */
+  /** Fret of each string. −1 means muted, 0 means open. */
   frets: number[]
   /** Finger for each string: 1 is the index finger, 4 the little finger, 0 for open and muted strings. */
   fingers: number[]
@@ -82,9 +79,17 @@ export interface GenerateChordOptions {
   maxSpan?: number
   /** Maximum number of voicings returned. Default: 8. */
   limit?: number
+  /**
+   * The instrument, as the notes of its open strings from the string a chord
+   * diagram draws leftmost to the last. Default: GUITAR_STANDARD.
+   */
+  tuning?: readonly string[]
 }
 
-/** Generates the voicings of a chord. Throws a RangeError for an unknown root or quality. */
+/**
+ * Generates the voicings of a chord. Throws a RangeError for an unknown root,
+ * quality or tuning.
+ */
 export function generateChord(
   root: string,
   quality: string,
@@ -109,6 +114,19 @@ export function generateChord(
     throw new RangeError('maxFret and limit must be at least 1, maxSpan at least 0.')
   }
 
+  // The instrument: the MIDI number of each open string, from the first string to the last.
+  const tuning = options.tuning ?? GUITAR_STANDARD
+  if (tuning.length < 2) throw new RangeError('A tuning needs at least two strings.')
+  const openStrings = tuning.map((note) => {
+    const midi = noteToMidi(note)
+    if (midi === null) {
+      throw new RangeError(
+        `Unknown note "${note}" in the tuning. Expected a name such as "E2" or "G4".`,
+      )
+    }
+    return midi
+  })
+
   // The pitch classes the chord is made of. Intervals above 12 wrap around the octave.
   const chordPcs = new Set(definition.intervals.map((interval) => (rootPc + interval) % 12))
 
@@ -121,12 +139,12 @@ export function generateChord(
 
   // The shape chord books print for this chord, if there is one. The search
   // never filters it out, and it leads the results.
-  const standard = standardShape(rootPc, definition.suffix)
+  const standard = standardShape(rootPc, definition.suffix, tuning)
   const isStandard = (frets: readonly number[]) =>
     standard !== null && frets.join(',') === standard.join(',')
 
   // For each string, every fret that sounds a chord tone. −1 mutes the string.
-  const candidates = OPEN_STRINGS.map((open) => {
+  const candidates = openStrings.map((open) => {
     const frets = [-1]
     for (let fret = 0; fret <= maxFret; fret++) {
       if (chordPcs.has((open + fret) % 12)) frets.push(fret)
@@ -145,7 +163,7 @@ export function generateChord(
    * frets the shape reaches so far.
    */
   const search = (string: number, lowest: number, highest: number): void => {
-    if (string === OPEN_STRINGS.length) {
+    if (string === openStrings.length) {
       // The shape is complete. It must contain every required note, and at
       // least three strings must sound (two for a power chord).
       const enough = Math.min(chordPcs.size, 3)
@@ -154,7 +172,7 @@ export function generateChord(
       // The chord-book shape is kept even when it frets a single string: Em7 (020000) needs one finger.
       const fretsEnough = shape.filter((f) => f > 0).length >= MIN_FRETTED_STRINGS
       if (isChord && (fretsEnough || isStandard(shape))) {
-        const voicing = rate(shape, rootPc, hasPerfectFifth && !sounding.has(fifthPc))
+        const voicing = rate(shape, openStrings, rootPc, hasPerfectFifth && !sounding.has(fifthPc))
         if (voicing) found.push(voicing)
       }
       return
@@ -170,7 +188,7 @@ export function generateChord(
       }
 
       shape.push(fret)
-      const pc = fret >= 0 ? (OPEN_STRINGS[string] + fret) % 12 : -1
+      const pc = fret >= 0 ? (openStrings[string] + fret) % 12 : -1
       const isNew = pc >= 0 && !sounding.has(pc)
       if (isNew) sounding.add(pc)
 
@@ -216,10 +234,16 @@ function fingersNeeded(shape: readonly number[], lowestFret: number): number {
 }
 
 /**
- * Describes a complete shape and gives it a score. Returns null when the
- * shape needs more than four fingers.
+ * Describes a complete shape and gives it a score, on the instrument whose open
+ * strings sound `openStrings`. Returns null when the shape needs more than four
+ * fingers.
  */
-function rate(frets: readonly number[], rootPc: number, omitsFifth: boolean): Voicing | null {
+function rate(
+  frets: readonly number[],
+  openStrings: readonly number[],
+  rootPc: number,
+  omitsFifth: boolean,
+): Voicing | null {
   const pressed = frets.filter((fret) => fret > 0)
   const sounding = frets.filter((fret) => fret >= 0)
   const baseFret = pressed.length > 0 ? Math.min(...pressed) : 0
@@ -232,12 +256,13 @@ function rate(frets: readonly number[], rootPc: number, omitsFifth: boolean): Vo
   if (fingersUsed > MAX_FINGERS) return null
 
   // The bass note is the lowest sounding pitch. On a guitar that is the
-  // lowest string that is not muted.
+  // lowest string that is not muted; on a ukulele, with its re-entrant tuning,
+  // it can be any string.
   let bassPc = -1
   let bassMidi = Number.POSITIVE_INFINITY
   frets.forEach((fret, i) => {
     if (fret < 0) return
-    const midi = OPEN_STRINGS[i] + fret
+    const midi = openStrings[i] + fret
     if (midi < bassMidi) {
       bassMidi = midi
       bassPc = midi % 12
@@ -256,7 +281,7 @@ function rate(frets: readonly number[], rootPc: number, omitsFifth: boolean): Vo
   let interiorMutes = 0
   for (let i = first; i <= last; i++) if (frets[i] < 0) interiorMutes++
 
-  const openStrings = frets.filter((fret) => fret === 0).length
+  const openCount = frets.filter((fret) => fret === 0).length
   const mutedStrings = frets.length - sounding.length
 
   // The lower the score, the easier the shape.
@@ -267,8 +292,8 @@ function rate(frets: readonly number[], rootPc: number, omitsFifth: boolean): Vo
   score += interiorMutes * 4
   score += mutedStrings * 1.4
   // Open strings are a gift near the nut, but high up the neck they demand a long stretch.
-  score -= baseFret <= 2 ? Math.min(openStrings, 3) * 1.4 : 0
-  score += baseFret >= 5 ? openStrings * 1.2 : 0
+  score -= baseFret <= 2 ? Math.min(openCount, 3) * 1.4 : 0
+  score += baseFret >= 5 ? openCount * 1.2 : 0
   // The root in the bass is the shape a chord dictionary prints, so it wins
   // even against shapes with more open strings.
   score -= bassPc === rootPc ? 9 : 0
@@ -288,8 +313,8 @@ function rate(frets: readonly number[], rootPc: number, omitsFifth: boolean): Vo
     barre,
     difficulty,
     rootInBass: bassPc === rootPc,
-    notes: frets.map((fret, i) => (fret >= 0 ? midiToNoteName(OPEN_STRINGS[i] + fret) : null)),
-    midi: frets.map((fret, i) => (fret >= 0 ? OPEN_STRINGS[i] + fret : null)),
+    notes: frets.map((fret, i) => (fret >= 0 ? midiToNoteName(openStrings[i] + fret) : null)),
+    midi: frets.map((fret, i) => (fret >= 0 ? openStrings[i] + fret : null)),
     score,
   }
 }
@@ -385,8 +410,8 @@ function spreadAcrossNeck(voicings: Voicing[], limit: number): Voicing[] {
 }
 
 /**
- * A voicing as guitar tablature, e.g. "x32010". Muted strings are "x". When a
- * fret has two digits, the numbers are separated by dashes: "8-10-10-9-8-8".
+ * A voicing as tablature, e.g. "x32010". Muted strings are "x". When a fret
+ * has two digits, the numbers are separated by dashes: "8-10-10-9-8-8".
  */
 export function tabNotation(voicing: Voicing): string {
   const parts = voicing.frets.map((fret) => (fret < 0 ? 'x' : String(fret)))
