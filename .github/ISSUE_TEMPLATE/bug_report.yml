@@ -1,0 +1,27 @@
+name: Bug report
+description: Something does not work the way it should
+labels: ['bug']
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How can we reproduce it?
+      description: A small piece of code, or the chord and the shape in question, e.g. "the first shape of B major is not the barre chord".
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      value: |
+        - Package version:
+        - Browser or Node.js version:
+    validations:
+      required: true

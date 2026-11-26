@@ -1,0 +1,58 @@
+{
+  "name": "guitar-chord-generator",
+  "version": "0.1.0",
+  "description": "Generates playable guitar chord shapes with fingerings: search the fretboard in standard tuning for every voicing of a chord, ranked by difficulty. Zero dependencies.",
+  "keywords": [
+    "guitar",
+    "chords",
+    "chord-generator",
+    "chord-voicings",
+    "chord-shapes",
+    "fretboard",
+    "guitar-chords",
+    "music-theory",
+    "typescript",
+    "javascript"
+  ],
+  "homepage": "https://github.com/bollombaraw/guitar-chord-generator#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bollombaraw/guitar-chord-generator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bollombaraw/guitar-chord-generator/issues"
+  },
+  "license": "MIT",
+  "author": "bollombaraw (https://github.com/bollombaraw)",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run build && node --test \"tests/**/*.test.js\"",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

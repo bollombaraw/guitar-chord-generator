@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guitar chord shapes – guitar-chord-generator demo</title>
+    <meta
+      name="description"
+      content="Live demo of guitar-chord-generator: pick a chord and get its shapes on the fretboard, with fingerings, generated in your browser."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='5' fill='%230f1420'/%3E%3Cpath d='M8 6v20M14 6v20M20 6v20M26 6v20M3 12h26M3 19h26' stroke='%23f0a23c' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='11' cy='15.5' r='2.4' fill='%23f0a23c'/%3E%3Ccircle cx='17' cy='15.5' r='2.4' fill='%23f0a23c'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./demo.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <h1>Guitar chord shapes</h1>
+        <p>
+          Demo of the open-source
+          <a href="https://github.com/bollombaraw/guitar-chord-generator">guitar-chord-generator</a>
+          library. Pick a chord: every shape below is generated in your browser for standard tuning,
+          fingering included.
+        </p>
+      </header>
+
+      <section class="panel">
+        <form class="picker" id="picker">
+          <label>
+            Root
+            <select id="root"></select>
+          </label>
+          <label>
+            Chord type
+            <select id="quality"></select>
+          </label>
+        </form>
+
+        <div class="chord-heading">
+          <div>
+            <h2 id="chord-name">C</h2>
+            <p id="chord-notes" class="muted">C · E · G</p>
+          </div>
+          <a id="chord-link" href="https://guitartuner.online/chords/guitar-6/c-maj"
+            >More on GuitarTuner.online →</a
+          >
+        </div>
+
+        <div id="shapes" class="shapes"></div>
+      </section>
+
+      <footer class="page-footer">
+        <p>
+          <a href="https://guitartuner.online/chords/guitar-6">GuitarTuner.online</a> shows these
+          diagrams with sound and a piano view, for every chord and tuning – next to a tuner for 40+
+          instruments, a metronome and ear training.
+        </p>
+        <p class="muted">
+          Pitch detection lives in a sibling library:
+          <a href="https://github.com/bollombaraw/browser-pitch-detector">browser-pitch-detector</a
+          >.
+        </p>
+      </footer>
+    </main>
+
+    <script type="module" src="./demo.js"></script>
+  </body>
+</html>

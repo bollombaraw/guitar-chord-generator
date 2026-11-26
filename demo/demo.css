@@ -1,0 +1,228 @@
+/* A dark, quiet page: the diagrams should be the loudest thing on it. */
+
+:root {
+  color-scheme: dark;
+  --background: #0f1420;
+  --panel: #171e2e;
+  --line: #2a3448;
+  --text: #e8ecf4;
+  --muted: #8a94a8;
+  --accent: #f0a23c;
+  --easy: #4ade80;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 1.5rem 1rem 3rem;
+  background: var(--background);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--accent);
+}
+
+.page {
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.page-header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.page-header p,
+.page-footer {
+  color: var(--muted);
+}
+
+.panel {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--panel);
+}
+
+/* Chord pickers */
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.picker label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.picker select {
+  min-width: 10rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Name of the chord and the link to the site */
+
+.chord-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.chord-heading h2 {
+  margin: 0;
+  font-size: 2.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.chord-heading p {
+  margin: 0.25rem 0 0;
+}
+
+/* The diagrams */
+
+.shapes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.shape {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.75rem 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--background);
+}
+
+.shape svg {
+  width: 100%;
+  max-width: 9rem;
+  height: auto;
+}
+
+.shape-tab {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.shape-tab.is-long {
+  font-size: 0.78rem;
+}
+
+.shape-difficulty {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.shape-difficulty.is-easy {
+  color: var(--easy);
+}
+
+/* Inside the SVG: classes styled from here to keep the drawing code short. */
+
+.chord .string {
+  stroke: #6b768c;
+  stroke-width: 1.2;
+}
+
+.chord .fret {
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+
+.chord .nut {
+  stroke: var(--text);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.chord .marker {
+  fill: var(--muted);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.chord .marker.is-open {
+  fill: var(--easy);
+}
+
+.chord .barre {
+  fill: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.chord .dot {
+  fill: var(--accent);
+}
+
+.chord .finger {
+  fill: #1a1206;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.chord .note {
+  fill: var(--muted);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.chord .base-fret {
+  fill: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: end;
+}
+
+.page-footer {
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+@media (max-width: 480px) {
+  .panel {
+    padding: 1rem;
+  }
+
+  .chord-heading h2 {
+    font-size: 2rem;
+  }
+}
